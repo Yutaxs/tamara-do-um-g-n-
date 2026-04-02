@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tamara'ya Özel Sürpriz ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html,body{height:100%; overflow: hidden;}
+    body{
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg,#fff0f6 0%,#eff6ff 100%);
+      margin:0; display:flex; align-items:center; justify-content:center; padding:20px;
+    }
+    .card{width:100%;max-width:520px;background:white;border-radius:24px;padding:30px;box-shadow:0 18px 40px rgba(0,0,0,0.1); position: relative; z-index: 10;}
+    .hidden{display:none !important}
+    
+    /* İPUCU EKRANI */
+    #big-hint-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(255, 107, 149, 0.95);
+      display: none; flex-direction: column; justify-content: center;
+      align-items: center; z-index: 200; color: white;
+    }
+
+    /* ÜFLEME EMOJİSİ */
+    .blow-emoji {
+      position: absolute; pointer-events: none; opacity: 0; font-size: 32px;
+      animation: blow-float 1.2s ease-out forwards;
+      z-index: 100;
+    }
+    @keyframes blow-float {
+      0% { transform: translate(0, 0) scale(0); opacity: 1; }
+      100% { transform: translate(var(--tx), -150px) scale(2); opacity: 0; }
+    }
+
+    /* --- 3D PASTA TASARIMI --- */
+    .cake-container { position: relative; width: 220px; height: 260px; margin: 40px auto; perspective: 1000px; }
+    .cake-layer { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; background: #eb36cf; border-radius: 120px / 40px; box-shadow: 0 15px 0 #bc2bb1, inset 0 -10px 20px rgba(188, 43, 177, 0.5); }
+    .layer-bottom { height: 90px; width: 220px; z-index: 1; }
+    .layer-middle { height: 80px; width: 180px; bottom: 60px; z-index: 2; background: #fff5fd; box-shadow: 0 12px 0 #eee; }
+    .layer-top { height: 60px; width: 140px; bottom: 110px; z-index: 3; background: #fff5fd; box-shadow: 0 10px 0 #eee; }
+    
+    .candles-holder { position: absolute; bottom: 160px; left: 50%; transform: translateX(-50%); width: 120px; height: 100px; z-index: 5; }
+    .candle { position: absolute; bottom: 0; width: 14px; height: 80px; background: linear-gradient(to right, #e91e63, #ff80ab, #e91e63); border-radius: 7px; }
+    .candle-1 { left: 10px; height: 70px; } .candle-2 { left: 40px; height: 85px; } .candle-3 { left: 70px; height: 85px; } .candle-4 { left: 100px; height: 70px; }
+    .flame-3d { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); width: 18px; height: 30px; background: #ffca28; border-radius: 50%; box-shadow: 0 0 15px #ffca28; animation: flame-flicker 0.1s infinite alternate; }
+    @keyframes flame-flicker { 0% { transform: translateX(-50%) scale(1); } 100% { transform: translateX(-50%) scale(1.1); } }
+
+    /* --- GELİŞMİŞ ZARF TASARIMI --- */
+    #envelope-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: none; justify-content: center; align-items: center; z-index: 300;
+      backdrop-filter: blur(8px);
+    }
+    .envelope-wrapper { position: relative; width: 300px; height: 200px; background: #f48fb1; border-radius: 0 0 10px 10px; cursor: pointer; }
+    .envelope-top {
+      position: absolute; top: 0; left: 0; width: 0; height: 0;
+      border-style: solid; border-width: 100px 150px 0 150px;
+      border-color: #f06292 transparent transparent transparent;
+      transform-origin: top; transition: transform 0.6s ease-in-out; z-index: 15;
+    }
+    .envelope-wrapper.open .envelope-top { transform: rotateX(180deg); z-index: 5; }
+    .envelope-front { position: absolute; width: 0; height: 0; z-index: 10; border-style: solid; }
+    .front-left { border-width: 100px 0 100px 150px; border-color: transparent transparent transparent #fbd3e9; bottom: 0; left: 0; }
+    .front-right { border-width: 100px 150px 100px 0; border-color: transparent #fbd3e9 transparent transparent; bottom: 0; right: 0; }
+    .front-bottom { border-width: 0 150px 100px 150px; border-color: transparent transparent #f8bbd0 transparent; bottom: 0; left: 0; border-radius: 0 0 10px 10px; }
+    .message-paper {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      width: 270px; height: 170px; background: white; padding: 20px;
+      z-index: 8; transition: transform 0.8s ease-in-out 0.4s;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; border-radius: 5px;
+    }
+    .envelope-wrapper.open .message-paper { transform: translateX(-50%) translateY(-160px); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+  </style>
+</head>
+<body>
+
+  <div id="big-hint-overlay" onclick="closeHint()">
+    <h2 class="text-2xl mb-4">Şifre:</h2>
+    <div class="text-6xl font-bold tracking-widest">02.04.2012</div>
+    <p class="mt-6 text-lg">(Kapatmak için dokun)</p>
+  </div>
+
+  <div id="envelope-overlay">
+    <div class="envelope-wrapper" id="envelope" onclick="toggleEnvelope()">
+      <div class="envelope-top"></div>
+      <div class="envelope-front front-left"></div>
+      <div class="envelope-front front-right"></div>
+      <div class="envelope-front front-bottom"></div>
+      <div class="message-paper">
+        <div class="text-3xl mb-1">💖</div>
+        <p class="text-xl text-pink-600 font-black italic">" Nice mutlu yaşlara Tamara... "</p>
+      </div>
+    </div>
+  </div>
+
+  <main class="card">
+    <section id="key-screen">
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-bold text-pink-600">Tamara için</h1>
+        <p class="text-gray-400 text-sm">Özel bir sürpriz seni bekliyor...</p>
+      </div>
+      <div class="space-y-4">
+        <input id="key-input" type="text" placeholder="Şifreyi giriniz" class="w-full border border-pink-200 rounded-xl p-4 text-center text-lg outline-none focus:border-pink-500" />
+        <button onclick="checkKey()" class="w-full py-4 rounded-xl bg-pink-500 text-white font-bold">Giriş Yap</button>
+        <button onclick="showHint()" class="w-full text-pink-300 text-sm">İpucu?</button>
+        <p class="text-center text-gray-400 text-sm mt-2">Şifre = Doğum günün (gg.aa.yy şeklinde)</p>
+      </div>
+    </section>
+
+    <section id="choice-screen" class="hidden text-center py-6">
+      <h2 class="text-xl font-bold mb-6">Giriş Başarılı! ✨</h2>
+      <button onclick="showCake()" class="w-full py-5 rounded-2xl bg-indigo-600 text-white font-black text-xl shadow-lg">SÜRPRİZİ GÖR 🎁</button>
+    </section>
+
+    <section id="cake-screen" class="hidden text-center">
+      <div class="cake-container">
+        <div class="cake-layer layer-bottom"></div>
+        <div class="cake-layer layer-middle"></div>
+        <div class="cake-layer layer-top"></div>
+        <div class="candles-holder">
+          <div class="candle candle-1"><div class="flame-3d fl"></div></div>
+          <div class="candle candle-2"><div class="flame-3d fl"></div></div>
+          <div class="candle candle-3"><div class="flame-3d fl"></div></div>
+          <div class="candle candle-4"><div class="flame-3d fl"></div></div>
+        </div>
+      </div>
+      <div id="action-area" class="mt-4 space-y-2 relative">
+        <p id="wish-txt" class="text-gray-400 text-sm italic">Öncelikle bir dilek tut...</p>
+        <button id="main-btn" onclick="startBlowing()" class="w-full py-4 rounded-xl bg-pink-500 text-white font-bold shadow-md">Dileğimi Tuttum ✨</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "02.04.2012";
+    let count = 0;
+    let finished = false;
+
+    function checkKey() {
+      if(document.getElementById('key-input').value.trim() === KEY) {
+        document.getElementById('key-screen').classList.add('hidden');
+        document.getElementById('choice-screen').classList.remove('hidden');
+      } else { alert("Şifre yanlış! 🌸"); }
+    }
+
+    function showHint() { document.getElementById('big-hint-overlay').style.display = 'flex'; }
+    function closeHint() { document.getElementById('big-hint-overlay').style.display = 'none'; }
+    function showCake() {
+      document.getElementById('choice-screen').classList.add('hidden');
+      document.getElementById('cake-screen').classList.remove('hidden');
+    }
+
+    function startBlowing() {
+      const btn = document.getElementById('main-btn');
+      const area = document.getElementById('action-area');
+      document.getElementById('wish-txt').classList.add('hidden');
+      btn.innerHTML = "MUMA ÜFLE! 💨";
+      btn.classList.replace('bg-pink-500', 'bg-yellow-500');
+      const p = document.createElement('p');
+      p.id = "small-hint";
+      p.className = "text-gray-500 text-xs italic";
+      p.innerText = "şimdi hızlıca butona bas ve muma üfle";
+      area.prepend(p);
+      btn.onclick = blow;
+    }
+
+    function blow() {
+      if(finished) return;
+      count++;
+      const area = document.getElementById('action-area');
+      for(let i=0; i<3; i++) {
+        const e = document.createElement('div');
+        e.className = 'blow-emoji';
+        e.innerText = '💨';
+        e.style.setProperty('--tx', (Math.random()*100-50)+'px');
+        e.style.left = '45%'; e.style.bottom = '50px';
+        area.appendChild(e);
+        setTimeout(()=> e.remove(), 1000);
+      }
+      if(count >= 6) {
+        finished = true;
+        document.querySelectorAll('.fl').forEach(f => f.classList.add('hidden'));
+        document.getElementById('small-hint').classList.add('hidden');
+        const btn = document.getElementById('main-btn');
+        btn.innerHTML = "MESAJI GÖRÜNTÜLE ✉️";
+        btn.classList.replace('bg-yellow-500', 'bg-indigo-600');
+        btn.onclick = ()=> { document.getElementById('envelope-overlay').style.display='flex'; };
+      }
+    }
+
+    function toggleEnvelope() {
+      const env = document.getElementById('envelope');
+      if(!env.classList.contains('open')) env.classList.add('open');
+      else {
+        env.classList.remove('open');
+        setTimeout(()=> { document.getElementById('envelope-overlay').style.display='none'; }, 800);
+      }
+    }
+  </script>
+</body>
+</html>
